@@ -121,6 +121,48 @@ dida task batch-add --body-json @tasks.json
 
 `dida view` 系列的相对时间由官方服务端解析, 客户端只负责透传, 语义与账号时区一致.
 
+## 重复与提醒的私有参数
+
+`--repeat` 与 `--reminders` 都原样透传给服务端. 服务端认的是滴答自己的扩展写法, 在 RFC 5545 基础上加了私有键, 写错了服务端不一定报错, 只是行为不符合预期, 所以常见取值直接抄下表.
+
+重复规则 (`--repeat`):
+
+| 需求 | 取值 |
+| --- | --- |
+| 每天 | `RRULE:FREQ=DAILY;INTERVAL=1` |
+| 每 2 天 | `RRULE:FREQ=DAILY;INTERVAL=2` |
+| 周一到周五 | `RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR` |
+| 每周指定几天 | `RRULE:FREQ=WEEKLY;INTERVAL=1;WKST=SU;BYDAY=MO,WE,FR` |
+| 法定工作日, 跳过周末与节假日 | `RRULE:FREQ=DAILY;INTERVAL=1;TT_SKIP=HOLIDAY,WEEKEND` |
+| 每 15 天, 跳过周末 | `RRULE:FREQ=DAILY;INTERVAL=15;TT_SKIP=WEEKEND` |
+| 每月 20 号 | `RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=20` |
+| 每月第 1 个工作日 | `RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=1;TT_WORKDAY=1` |
+| 每月最后 1 个工作日 | `RRULE:FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=-1;TT_WORKDAY=-1` |
+| 只在这几天重复 | `ERULE:NAME=CUSTOM;BYDATE=20250731,20250819` |
+
+私有键只有两个:
+
+| 键 | 含义 |
+| --- | --- |
+| `TT_SKIP` | 跳过哪类日期, 取值 `WEEKEND` 或 `HOLIDAY,WEEKEND` |
+| `TT_WORKDAY` | 取当月第 n 个工作日, 正数从头数, `-1` 表示最后一个 |
+
+提醒规则 (`--reminders`, 可重复传入, 顺序即触发顺序):
+
+| 需求 | 取值 |
+| --- | --- |
+| 到点提醒 | `TRIGGER:PT0S` |
+| 提前 5 分钟 | `TRIGGER:-PT5M` |
+| 提前 1 小时 | `TRIGGER:-PT60M` |
+| 前一天 9 点 (全天任务) | `TRIGGER:-P1DT15H0M0S` |
+| 当天 9 点 (全天任务) | `TRIGGER:P0DT9H0M0S` |
+
+注意:
+
+- `TT_SKIP` / `TT_WORKDAY` 是服务端私有键, 接口会接受并原样保存, 但"法定工作日"是否真的避开节假日与调休, 取决于服务端自己的节假日数据, 拿不准时以 App 内显示为准.
+- 只写 `RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR` 只跳过周末, 不跳过法定节假日, 也不含调休补班日.
+- 重复任务建议同时给 `--start`, 否则服务端会按自己的默认基准生成下一次.
+
 ## 典型工作流
 
 看一眼今天该做什么:

@@ -25,7 +25,7 @@ func taskWriteParams(required bool) []schema.Param {
 		{Name: "parent", Type: "string", Target: "task.parentId", Description: "父任务 id, 用于创建子任务"},
 		{Name: "column", Type: "string", Target: "task.columnId", Description: "看板列 id"},
 		{Name: "reminders", Type: "string-list", Target: "task.reminders", Description: "提醒规则, 例如 TRIGGER:-PT60M"},
-		{Name: "repeat", Type: "string", Target: "task.repeatFlag", Description: "重复规则, 例如 RRULE:FREQ=DAILY"},
+		{Name: "repeat", Type: "string", Target: "task.repeatFlag", Description: "重复规则, 例如 RRULE:FREQ=DAILY; 法定工作日用 RRULE:FREQ=DAILY;INTERVAL=1;TT_SKIP=HOLIDAY,WEEKEND, 私有键说明见 dida skill"},
 		{Name: "repeat-from", Type: "string", Target: "task.repeatFrom", Description: "重复基准, 取值为 0 按截止时间 / 1 按完成时间 / 2 默认"},
 	}
 }
